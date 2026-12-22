@@ -1,0 +1,51 @@
+name: "Hero Contribution Sweep"
+description: "Generate an animated 16-bit superhero (Spider-Man, Iron Man, Batman, Cyberpunk) leaping across your GitHub contribution graph."
+author: "fahruy72"
+branding:
+  icon: "zap"
+  color: "red"
+
+inputs:
+  github_user_name:
+    description: "GitHub username to fetch contributions for"
+    required: false
+    default: ${{ github.repository_owner }}
+  github_token:
+    description: "GitHub token with read access to public contributions"
+    required: false
+    default: ${{ github.token }}
+  hero:
+    description: "Hero sprite: spiderman, ironman, batman, or cyberpunk"
+    required: false
+    default: "spiderman"
+  theme:
+    description: "Background style: transparent or dark"
+    required: false
+    default: "transparent"
+  speed:
+    description: "Animation speed: fast (8s) or normal (14s)"
+    required: false
+    default: "fast"
+  output:
+    description: "Output SVG file path"
+    required: false
+    default: "dist/hero-contribution.svg"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Generate Hero Contribution SVG
+      shell: bash
+      env:
+        INPUT_USER: ${{ inputs.github_user_name }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        INPUT_HERO: ${{ inputs.hero }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_SPEED: ${{ inputs.speed }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+      run: python "${{ github.action_path }}/src/generate.py"
